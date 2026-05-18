@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.WeChatNoStep" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">#FF4CAF50</item>
+        <item name="colorPrimaryVariant">#FF388E3C</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorSecondary">#FF03DAC6</item>
+        <item name="colorOnSecondary">#FF000000</item>
+        <item name="android:statusBarColor">#FF4CAF50</item>
+    </style>
+</resources>

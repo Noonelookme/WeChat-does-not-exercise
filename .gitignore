@@ -1,0 +1,11 @@
+build/
+.idea/
+.gradle/
+.claude/
+local.properties
+*.iml
+.cxx/
+.DS_Store
+*~
+*.swp
+*.tmp

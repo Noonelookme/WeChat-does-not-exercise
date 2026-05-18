@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">微信不运动</string>
+    <string name="token_help">如何获取 Token？
+1. 在手机上安装 Zepp Life App 并登录
+2. 连接手机到电脑，运行: adb logcat | grep -E "login_token|app_token"
+3. 打开 Zepp Life App，复制输出的 token 填入上方</string>
+</resources>
