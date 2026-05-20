@@ -24,7 +24,7 @@
 
 ## 下载
 
-[微信不运动-v1.0.apk](apk/微信不运动-v1.0.apk)
+前往 [Releases](https://github.com/Noonelookme/WeChat-does-not-exercise/releases) 页面下载最新 APK，或在仓库 [apk/](apk/) 目录中获取。
 
 ## 免责声明
 
