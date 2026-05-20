@@ -126,26 +126,30 @@ class StepScheduler(private val context: Context) {
 
     fun reschedule() {
         cancel()
-        // 只有在工作日才调度当日剩余任务
-        if (!isWeekend()) {
-            val now = ZonedDateTime.now(ZoneId.of("Asia/Shanghai"))
-            val morningTarget = now.withHour(settings.morningHour)
-                .withMinute(settings.morningMinute).withSecond(0).withNano(0)
-            val afternoonTarget = now.withHour(settings.afternoonHour)
-                .withMinute(settings.afternoonMinute).withSecond(0).withNano(0)
+        val now = ZonedDateTime.now(ZoneId.of("Asia/Shanghai"))
 
-            // 如果上午时间还没过且上午没完成，调度上午
-            if (now.isBefore(morningTarget) && !settings.morningDone) {
-                scheduleMorning()
-            }
-            // 如果下午时间还没过且下午没完成，调度下午
-            if (now.isBefore(afternoonTarget) && !settings.afternoonDone) {
-                scheduleAfternoon()
-            }
-            // 如果两个都过了，调度明天上午
-            if (now.isAfter(afternoonTarget) || (settings.morningDone && settings.afternoonDone)) {
-                scheduleNextMorning()
-            }
+        // 周末直接调度下周一
+        if (isWeekend()) {
+            scheduleNextMorning()
+            return
+        }
+
+        val morningTarget = now.withHour(settings.morningHour)
+            .withMinute(settings.morningMinute).withSecond(0).withNano(0)
+        val afternoonTarget = now.withHour(settings.afternoonHour)
+            .withMinute(settings.afternoonMinute).withSecond(0).withNano(0)
+
+        // 如果上午时间还没过且上午没完成，调度上午
+        if (now.isBefore(morningTarget) && !settings.morningDone) {
+            scheduleMorning()
+        }
+        // 如果下午时间还没过且下午没完成，调度下午
+        if (now.isBefore(afternoonTarget) && !settings.afternoonDone) {
+            scheduleAfternoon()
+        }
+        // 如果两个都过了，调度明天
+        if (now.isAfter(afternoonTarget) || (settings.morningDone && settings.afternoonDone)) {
+            scheduleNextMorning()
         }
     }
 

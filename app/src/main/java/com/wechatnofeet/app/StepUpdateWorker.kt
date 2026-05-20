@@ -59,7 +59,6 @@ class StepUpdateWorker(
                             settings.morningHour, settings.morningMinute,
                             settings.morningGradualEndHour, settings.morningGradualEndMinute
                         )
-                        settings.morningDone = true
                     } else {
                         val steps = generator.generateMorningSteps()
                         result = zeppLife.uploadSteps(steps)
@@ -73,7 +72,6 @@ class StepUpdateWorker(
                             settings.afternoonHour, settings.afternoonMinute,
                             settings.afternoonGradualEndHour, settings.afternoonGradualEndMinute
                         )
-                        settings.afternoonDone = true
                     } else {
                         val steps = generator.generateAfternoonSteps()
                         result = zeppLife.uploadSteps(steps)
@@ -87,6 +85,11 @@ class StepUpdateWorker(
 
             result.fold(
                 onSuccess = {
+                    // 上传成功后才标记该时段已完成
+                    when (slot) {
+                        "morning" -> settings.morningDone = true
+                        "afternoon" -> settings.afternoonDone = true
+                    }
                     val finalSteps = settings.todaySteps
                     Log.d(TAG, "Step update success: $finalSteps steps")
                     sendNotification(finalSteps, when (slot) {
@@ -103,7 +106,7 @@ class StepUpdateWorker(
                 }
             )
 
-            // 调度下一次
+            // 调度下一次（无论本次是否成功，都推进调度避免卡死）
             val scheduler = StepScheduler(applicationContext)
             when (slot) {
                 "morning" -> scheduler.scheduleAfternoon()

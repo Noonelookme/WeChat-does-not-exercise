@@ -15,26 +15,24 @@ class StepGenerator(private val settings: SettingsManager) {
     }
 
     /**
-     * 生成上午步数
+     * 生成上午步数（不设 done 标记，由调用方在上传成功后处理）
      */
     fun generateMorningSteps(): Int {
         settings.resetDailyState()
         val steps = generateSteps(settings.morningSteps)
         settings.todaySteps = steps
-        settings.morningDone = true
         settings.totalDays = settings.totalDays + 1
         return steps
     }
 
     /**
-     * 追加下午步数（在上午基础上追加设定的步数）
+     * 追加下午步数（在上午基础上追加设定的步数，不设 done 标记）
      */
     fun generateAfternoonSteps(): Int {
         settings.resetDailyState()
         val additional = generateSteps(settings.afternoonSteps)
         val total = settings.todaySteps + additional
         settings.todaySteps = total
-        settings.afternoonDone = true
         return total
     }
 
