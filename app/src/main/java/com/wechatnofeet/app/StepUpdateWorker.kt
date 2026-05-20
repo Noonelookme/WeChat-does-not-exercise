@@ -14,8 +14,8 @@ class StepUpdateWorker(
     }
 
     override suspend fun doWork(): Result {
-        val slot = inputData.getString("slot") ?: "morning"
-        Log.d(TAG, "Step update worker started for slot: $slot")
+        val slotId = inputData.getString("slot_id") ?: return Result.failure()
+        Log.d(TAG, "Step update worker started for slot_id: $slotId")
         return try {
             val settings = SettingsManager(applicationContext)
             if (!settings.enabled) {
@@ -30,88 +30,53 @@ class StepUpdateWorker(
 
             settings.resetDailyState()
 
-            // 检查该时段是否已更新
-            when (slot) {
-                "morning" -> {
-                    if (settings.morningDone) {
-                        Log.d(TAG, "Morning already done today")
-                        return Result.success()
-                    }
-                }
-                "afternoon" -> {
-                    if (settings.afternoonDone) {
-                        Log.d(TAG, "Afternoon already done today")
-                        return Result.success()
-                    }
-                }
+            // 读取时段配置
+            val slot = settings.slots.find { it.id == slotId } ?: run {
+                Log.w(TAG, "Slot not found: $slotId")
+                return Result.success()
+            }
+
+            if (!slot.enabled) {
+                Log.d(TAG, "Slot '${slot.label}' is disabled, skipping")
+                return Result.success()
+            }
+
+            if (settings.isSlotDone(slotId)) {
+                Log.d(TAG, "Slot '${slot.label}' already done today")
+                return Result.success()
             }
 
             val generator = StepGenerator(settings)
             val zeppLife = ZeppLifeManager(settings)
             val result: kotlin.Result<String>
 
-            when (slot) {
-                "morning" -> {
-                    if (settings.morningGradual) {
-                        result = uploadGradual(
-                            generator, zeppLife,
-                            settings.morningSteps,
-                            settings.morningHour, settings.morningMinute,
-                            settings.morningGradualEndHour, settings.morningGradualEndMinute
-                        )
-                    } else {
-                        val steps = generator.generateMorningSteps()
-                        result = zeppLife.uploadSteps(steps)
-                    }
-                }
-                "afternoon" -> {
-                    if (settings.afternoonGradual) {
-                        result = uploadGradual(
-                            generator, zeppLife,
-                            settings.afternoonSteps,
-                            settings.afternoonHour, settings.afternoonMinute,
-                            settings.afternoonGradualEndHour, settings.afternoonGradualEndMinute
-                        )
-                    } else {
-                        val steps = generator.generateAfternoonSteps()
-                        result = zeppLife.uploadSteps(steps)
-                    }
-                }
-                else -> {
-                    val steps = generator.generateMorningSteps()
-                    result = zeppLife.uploadSteps(steps)
-                }
+            if (slot.gradual) {
+                result = uploadGradual(
+                    generator, zeppLife, slot
+                )
+            } else {
+                val steps = generator.generateSlotSteps(slot.steps)
+                result = zeppLife.uploadSteps(steps)
             }
 
             result.fold(
                 onSuccess = {
-                    // 上传成功后才标记该时段已完成
-                    when (slot) {
-                        "morning" -> settings.morningDone = true
-                        "afternoon" -> settings.afternoonDone = true
-                    }
+                    settings.setSlotDone(slotId, true)
                     val finalSteps = settings.todaySteps
-                    Log.d(TAG, "Step update success: $finalSteps steps")
-                    sendNotification(finalSteps, when (slot) {
-                        "morning" -> "上午步数已更新"
-                        "afternoon" -> "下午步数已更新"
-                        else -> "步数已更新"
-                    })
+                    Log.d(TAG, "Slot '${slot.label}' update success: $finalSteps steps")
+                    sendNotification(finalSteps, "${slot.label}步数已更新")
                 },
                 onFailure = { err ->
-                    Log.e(TAG, "Step update failed: ${err.message}")
+                    Log.e(TAG, "Slot '${slot.label}' update failed: ${err.message}")
                     if (err.message?.contains("重新登录") == true) {
                         zeppLife.logout()
                     }
                 }
             )
 
-            // 调度下一次（无论本次是否成功，都推进调度避免卡死）
+            // 调度下个时段（无论本次是否成功）
             val scheduler = StepScheduler(applicationContext)
-            when (slot) {
-                "morning" -> scheduler.scheduleAfternoon()
-                "afternoon" -> scheduler.scheduleNextMorning()
-            }
+            scheduler.scheduleNextSlot(slotId)
 
             if (result.isSuccess) Result.success() else Result.retry()
         } catch (e: Exception) {
@@ -126,23 +91,22 @@ class StepUpdateWorker(
     private suspend fun uploadGradual(
         generator: StepGenerator,
         zeppLife: ZeppLifeManager,
-        targetSteps: Int,
-        startHour: Int, startMinute: Int,
-        endHour: Int, endMinute: Int
+        slot: SlotConfig
     ): kotlin.Result<String> {
         val today = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai")).toString()
         val entries = generator.generateGradualEntries(
-            targetSteps, startHour, startMinute, endHour, endMinute
+            slot.steps, slot.hour, slot.minute,
+            slot.gradualEndHour, slot.gradualEndMinute
         )
         val stepEntries = entries.map { (time, steps) ->
             ZeppLifeManager.StepEntry(steps = steps, time = "$today $time")
         }
 
         // 更新 todaySteps 为最终步数
-        val finalSteps = entries.lastOrNull()?.second ?: targetSteps
+        val finalSteps = entries.lastOrNull()?.second ?: slot.steps
         generator.setManualSteps(finalSteps)
 
-        Log.d(TAG, "Gradual upload: ${entries.size} entries, target=$targetSteps")
+        Log.d(TAG, "Gradual upload: ${entries.size} entries, target=${slot.steps}")
         return zeppLife.uploadSteps(stepEntries)
     }
 

@@ -6,34 +6,30 @@ import kotlin.random.Random
 class StepGenerator(private val settings: SettingsManager) {
 
     /**
-     * 生成指定步数（带 ±5% 随机波动）
+     * 生成指定步数（步数较大时带 ±5% 随机波动）
      */
     fun generateSteps(target: Int): Int {
+        if (target <= 20) return target  // 小数字不波动
         val variation = (target * 0.05).roundToInt().coerceAtLeast(1)
         return Random.nextInt(target - variation, target + variation + 1)
             .coerceAtLeast(1)
     }
 
     /**
-     * 生成上午步数（不设 done 标记，由调用方在上传成功后处理）
+     * 为指定目标步数生成步数。
+     * 如果是当日首个时段（todaySteps == 0），覆盖 todaySteps；
+     * 后续时段在今日步数基础上追加。
      */
-    fun generateMorningSteps(): Int {
+    fun generateSlotSteps(steps: Int): Int {
         settings.resetDailyState()
-        val steps = generateSteps(settings.morningSteps)
-        settings.todaySteps = steps
-        settings.totalDays = settings.totalDays + 1
-        return steps
-    }
-
-    /**
-     * 追加下午步数（在上午基础上追加设定的步数，不设 done 标记）
-     */
-    fun generateAfternoonSteps(): Int {
-        settings.resetDailyState()
-        val additional = generateSteps(settings.afternoonSteps)
-        val total = settings.todaySteps + additional
-        settings.todaySteps = total
-        return total
+        val generated = generateSteps(steps)
+        if (settings.todaySteps == 0) {
+            settings.todaySteps = generated
+            settings.totalDays = settings.totalDays + 1
+        } else {
+            settings.todaySteps += generated
+        }
+        return generated
     }
 
     /**

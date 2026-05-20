@@ -81,31 +81,11 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="上午更新"
+                        android:text="下次更新"
                         android:textColor="?android:attr/textColorSecondary" />
 
                     <TextView
-                        android:id="@+id/tvMorningRun"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="--:--" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="下午更新"
-                        android:textColor="?android:attr/textColorSecondary" />
-
-                    <TextView
-                        android:id="@+id/tvAfternoonRun"
+                        android:id="@+id/tvNextSlotRun"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="--:--" />
@@ -340,14 +320,6 @@
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="周一至周五自动更新，周末不更新"
-                    android:textColor="?android:attr/textColorSecondary"
-                    android:textSize="12sp" />
-
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/switchEnabled"
                     android:layout_width="match_parent"
@@ -363,12 +335,12 @@
                     android:layout_marginTop="16dp"
                     android:background="?android:attr/listDivider" />
 
-                <!-- === 上午时段 === -->
+                <!-- === 运行日选择 === -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:text="上午时段"
+                    android:text="运行日"
                     android:textSize="14sp"
                     android:textStyle="bold"
                     android:textColor="?attr/colorPrimary" />
@@ -377,74 +349,92 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="更新时间" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnMorningTime"
-                        style="@style/Widget.Material3.Button.TonalButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="08:00" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="步数" />
-
-                    <EditText
-                        android:id="@+id/etMorningSteps"
-                        android:layout_width="120dp"
-                        android:layout_height="wrap_content"
-                        android:inputType="number"
-                        android:text="1000"
-                        android:textAlignment="center"
-                        android:background="@android:drawable/editbox_background" />
-                </LinearLayout>
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switchMorningGradual"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="缓增模式（逐步达到目标步数）" />
-
-                <LinearLayout
-                    android:id="@+id/layoutMorningGradual"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:visibility="gone">
+                    android:weightSum="7">
 
                     <TextView
+                        android:id="@+id/toggleMon"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="40dp"
                         android:layout_weight="1"
-                        android:text="结束时间" />
+                        android:layout_marginEnd="4dp"
+                        android:gravity="center"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:text="周一"
+                        android:textSize="14sp" />
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnMorningGradualEnd"
-                        style="@style/Widget.Material3.Button.TonalButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="09:00" />
+                    <TextView
+                        android:id="@+id/toggleTue"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="4dp"
+                        android:gravity="center"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:text="周二"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/toggleWed"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="4dp"
+                        android:gravity="center"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:text="周三"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/toggleThu"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="4dp"
+                        android:gravity="center"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:text="周四"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/toggleFri"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="4dp"
+                        android:gravity="center"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:text="周五"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/toggleSat"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="4dp"
+                        android:gravity="center"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:text="周六"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/toggleSun"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:text="周日"
+                        android:textSize="14sp" />
+
                 </LinearLayout>
 
                 <!-- 分隔线 -->
@@ -454,20 +444,11 @@
                     android:layout_marginTop="16dp"
                     android:background="?android:attr/listDivider" />
 
-                <!-- === 下午时段 === -->
-                <TextView
-                    android:layout_width="wrap_content"
+                <!-- === 时段设置 === -->
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:text="下午时段"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    android:textColor="?attr/colorPrimary" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -475,68 +456,24 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="更新时间" />
+                        android:text="时段设置"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:textColor="?attr/colorPrimary" />
 
                     <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnAfternoonTime"
+                        android:id="@+id/btnAddSlot"
                         style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="18:00" />
+                        android:text="+ 添加时段" />
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/layoutSlotsContainer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="步数" />
-
-                    <EditText
-                        android:id="@+id/etAfternoonSteps"
-                        android:layout_width="120dp"
-                        android:layout_height="wrap_content"
-                        android:inputType="number"
-                        android:text="1000"
-                        android:textAlignment="center"
-                        android:background="@android:drawable/editbox_background" />
-                </LinearLayout>
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switchAfternoonGradual"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="缓增模式（逐步达到目标步数）" />
-
-                <LinearLayout
-                    android:id="@+id/layoutAfternoonGradual"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:visibility="gone">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="结束时间" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnAfternoonGradualEnd"
-                        style="@style/Widget.Material3.Button.TonalButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="19:00" />
-                </LinearLayout>
+                    android:orientation="vertical" />
 
                 <!-- 分隔线 -->
                 <View
@@ -576,7 +513,7 @@
                         android:layout_marginStart="8dp"
                         android:hint="留空则按时段逻辑"
                         android:inputType="number"
-                        android:background="@android:drawable/editbox_background" />
+                        android:background="@android:drawable/edit_text" />
                 </LinearLayout>
 
             </LinearLayout>
@@ -605,7 +542,7 @@
             android:layout_marginTop="24dp"
             android:gravity="center"
             android:lineSpacingExtra="4dp"
-            android:text="使用说明:\n1. 下载 Zepp Life (小米运动) App，注册并登录\n2. 在 Zepp Life 中: 我的 → 设置 → 账号与安全 → 第三方账号管理 → 绑定微信\n3. 在本 App 中登录同一 Zepp Life 账号\n4. 设置各时段的时间和步数\n5. 开启缓增模式可在时间段内逐步增加步数\n6. 手动输入步数后点立即更新可覆盖自动生成的步数\n7. 自动更新仅在周一至周五运行"
+            android:text="使用说明:\n1. 下载 Zepp Life (小米运动) App，注册并登录\n2. 在 Zepp Life 中: 我的 → 设置 → 账号与安全 → 第三方账号管理 → 绑定微信\n3. 在本 App 中登录同一 Zepp Life 账号\n4. 设置各时段的时间和步数\n5. 开启缓增模式可在时间段内逐步增加步数\n6. 手动输入步数后点立即更新可覆盖自动生成的步数\n7. 勾选运行日来确定哪些天自动更新"
             android:textColor="?android:attr/textColorSecondary"
             android:textSize="12sp" />
 

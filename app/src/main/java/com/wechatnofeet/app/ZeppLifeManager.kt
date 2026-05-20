@@ -389,11 +389,10 @@ class ZeppLifeManager(private val settings: SettingsManager) {
     }
 
     /**
-     * 第三方代理上传：通过 135top.com 代理登录，然后用获取到的 Token 直调 Zepp Life API 上传步数
+     * 第三方代理上传：通过 135top.com 代理登录并上传步数
      *
-     * 两步流程：
-     * 1. POST user+pwd 到 135top.com 登录，获取 login_token + app_token
-     * 2. 用 login_token/app_token 直调 Zepp Life API（绝对设置步数，非增量累加）
+     * step.php 是累加模式（在 Zepp Life 当前步数上累加），
+     * 所以每次上传的步数就是"追加"的步数。
      */
     private suspend fun proxyUpload(entries: List<StepEntry>): Result<String> {
         return try {
@@ -403,6 +402,8 @@ class ZeppLifeManager(private val settings: SettingsManager) {
             if (account.isBlank() || password.isBlank()) {
                 return Result.failure(Exception("未设置 Zepp Life 账号密码"))
             }
+
+            val totalSteps = entries.lastOrNull()?.steps ?: 0
 
             // ===== Step 1: Login to 135top.com =====
             val loginBody = "user=${java.net.URLEncoder.encode(account, "UTF-8")}&pwd=${java.net.URLEncoder.encode(password, "UTF-8")}&login-button="
@@ -452,33 +453,29 @@ class ZeppLifeManager(private val settings: SettingsManager) {
 
             Log.d(TAG, "Proxy login success: login_token=$loginToken, user_id=$userId")
 
-            // ===== Step 2: 用 Zepp Life API 直接设置步数（绝对设置）=====
-            val today = LocalDate.now(ZoneId.of("Asia/Shanghai")).toString()
-            val stepData = StepData(date = today, data = entries)
-            val jsonBody = gson.toJson(stepData)
-            Log.d(TAG, "Proxy upload data: $jsonBody")
+            // ===== Step 2: Upload via 135top.com step.php（累加模式）=====
+            val userIdEncoded = java.net.URLEncoder.encode(userId, "UTF-8")
+            val appTokenEncoded = java.net.URLEncoder.encode(appToken, "UTF-8")
+            val stepUrl = "https://www.135top.com/step.php?user_id=$userIdEncoded&app_token=$appTokenEncoded"
 
-            val requestBody = jsonBody.toRequestBody("application/json; charset=utf-8".toMediaType())
+            val uploadBody = "step=$totalSteps"
+            val uploadRequestBody = uploadBody.toRequestBody("application/x-www-form-urlencoded".toMediaType())
 
             val uploadRequest = Request.Builder()
-                .url(UPLOAD_URL)
-                .post(requestBody)
-                .header("Authorization", "Bearer $loginToken")
-                .header("apptoken", appToken)
-                .header("User-Agent", "MiFit/6.15.5 (Android; 14; Redmi K30 Ultra)")
-                .header("Content-Type", "application/json")
+                .url(stepUrl)
+                .post(uploadRequestBody)
+                .header("User-Agent", "Mozilla/5.0 (Linux; Android 14; Redmi K30 Ultra) AppleWebKit/537.36")
+                .header("Referer", "https://www.135top.com/")
                 .build()
 
-            val uploadResponse = client.newCall(uploadRequest).execute()
-            val body = uploadResponse.body?.string() ?: ""
-            Log.d(TAG, "Proxy Zepp Life upload response: $body")
+            val uploadResponse = proxyClient.newCall(uploadRequest).execute()
+            val uploadBodyStr = uploadResponse.body?.string() ?: ""
+            Log.d(TAG, "step.php upload($totalSteps) response: ${uploadBodyStr.take(300)}")
 
-            val uploadResp = gson.fromJson(body, UploadResponse::class.java)
-
-            if (uploadResp.result == "success" || body.contains("success")) {
+            if (uploadBodyStr.contains("成功") || uploadBodyStr.contains("success")) {
                 Result.success("上传成功")
             } else {
-                val msg = uploadResp.message ?: uploadResp.result ?: "上传失败"
+                val msg = if (uploadBodyStr.length < 200) uploadBodyStr else "上传失败"
                 Result.failure(Exception(msg))
             }
         } catch (e: Exception) {

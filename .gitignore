@@ -9,3 +9,5 @@ local.properties
 *~
 *.swp
 *.tmp
+gradle-dist/
+gradle-dist.zip
